@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Meteo | Погода</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <p id="greetings">Погода в городе Калуга только на нашем сайте! 🌤️</p>
+
+    <table class="table" id="weatherTable">
+        <thead>
+            <tr>
+                <th>День недели</th>
+                <th>Температура</th>
+                <th>Состояние</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+    <h2 class="text">Отправьте свои данные нам в редакцию! 📩</h2>
+    <form id="weatherForm">
+        <p class="text">Введите день недели <input type="text" id="day" required /></p>
+        <p class="text">Введите температуру <input type="text" id="temp" required /></p>
+        <p class="text">Введите состояние погоды <input type="text" id="condition" required /></p>
+        <input type="submit" value="Отправить">
+    </form>
+
+    <script>
+        const tableBody = document.querySelector('#weatherTable tbody');
+        const form = document.querySelector('#weatherForm');
+
+        // 1. Загрузка данных из LocalStorage (или пустой массив)
+        let weatherData = JSON.parse(localStorage.getItem('weather_data')) || [
+            {day: "Понедельник", temp: "+20", condition: "Солнечно"},
+            {day: "Вторник", temp: "+18", condition: "Облачно"}
+        ];
+
+        // 2. Функция для отрисовки таблицы
+        function renderTable() {
+            tableBody.innerHTML = '';
+            weatherData.forEach((item, index) => {
+                const row = `
+                    <tr>
+                        <td>${item.day}</td>
+                        <td>${item.temp}</td>
+                        <td>${item.condition}</td>
+                        <td><a class="link" href="#" onclick="deleteData(${index})">Удалить</a></td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+            // Сохраняем изменения
+            localStorage.setItem('weather_data', JSON.stringify(weatherData));
+        }
+
+        // 3. Добавление данных
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newData = {
+                day: document.getElementById('day').value,
+                temp: document.getElementById('temp').value,
+                condition: document.getElementById('condition').value
+            };
+            weatherData.push(newData);
+            renderTable();
+            form.reset();
+        });
+
+        // 4. Удаление данных
+        window.deleteData = function(index) {
+            weatherData.splice(index, 1);
+            renderTable();
+        };
+
+        // Инициализация при загрузке
+        renderTable();
+    </script>
+</body>
+</html>
